@@ -128,6 +128,8 @@ html, body {
 
 .racer::after { top: calc(100% - var(--inset)) }
 
+body:has(#view.on) > .racer { visibility: hidden }
+
 .o.selected, .o:focus-visible {
   z-index: 2
 }
