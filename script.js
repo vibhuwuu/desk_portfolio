@@ -166,7 +166,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const cars = Array.from(document.querySelectorAll('.racer'), (element, index) => ({
   element, start: index ? { x: .9, y: .8 } : { x: .1, y: .2 },
   bend: { x: .25 + Math.random() * .5, y: Math.random() },
-  t: 0, speed: 0
+  t: 0, speed: 0, steering: 0
 }));
 
 function chooseDestination(car) {
@@ -208,9 +208,16 @@ function drive(car, dt) {
   // Slow down for sharp bends so the nose follows the turn without snapping.
   const ddx = (end.x - 2 * bend.x + start.x) * width;
   const ddy = (end.y - 2 * bend.y + start.y) * height;
+  // Signed curvature sets the front wheel angle. Ease back to center on straights.
+  const cross = dx * ddy - dy * ddx;
+  const curvature = cross / Math.max(1, 2 * tangent ** 3);
+  const steering = Math.max(-.55, Math.min(.55, Math.atan(car.wheelbase * curvature)));
+  car.steering += (steering - car.steering) * (1 - Math.exp(-14 * dt));
+  car.element.style.setProperty('--steer', car.steering.toFixed(4) + 'rad');
+
   // The tangent changes linearly. Limit its next angle to four radians per second.
   const slope = Math.tan(4 * dt);
-  const limit = Math.abs(dx * ddy - dy * ddx) - slope * (dx * ddx + dy * ddy);
+  const limit = Math.abs(cross) - slope * (dx * ddx + dy * ddy);
   const turnStep = limit > 0 ? slope * tangent * tangent / limit : 1;
   car.t += Math.min(.05, dt * car.speed / Math.max(1, 2 * tangent), turnStep);
   if (car.t >= 1) {
@@ -226,6 +233,7 @@ function layout() {
   const { clientWidth, clientHeight } = document.documentElement;
   for (const car of cars) {
     car.margin = Math.ceil(car.element.offsetWidth * .58);
+    car.wheelbase = car.element.offsetWidth * .6;
     car.width = clientWidth - 2 * car.margin;
     car.height = clientHeight - 2 * car.margin;
     if (!car.end) chooseDestination(car);

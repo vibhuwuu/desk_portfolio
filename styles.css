@@ -80,7 +80,11 @@ html, body {
 .racer {
   position: fixed;
   inset: 0 auto auto 0;
-  width: clamp(72px, 11vmin, 126px);
+  width: clamp(86.4px, 13.2vmin, 151.2px);
+  aspect-ratio: 2;
+  --axle: 79.7%;
+  --inset: 11%;
+  --tire: 15.5%;
   filter: drop-shadow(0 2px 1px #190e0980) drop-shadow(2px 5px 4px #30160855);
   pointer-events: none;
   z-index: 1;
@@ -88,8 +92,41 @@ html, body {
 }
 
 .blue-car {
-  width: clamp(88px, 15.5vmin, 164px)
+  width: clamp(105.6px, 18.6vmin, 196.8px);
+  --axle: 76.5%;
+  --inset: 17%;
+  --tire: 18%
 }
+
+/* Mask the photographed front tires so the steering tires sit under the fenders. */
+.racer img {
+  position: relative;
+  display: block;
+  width: 100%;
+  clip-path: polygon(0 0, 71% 0, 71% 10%, 88% 10%, 88% 0, 100% 0,
+    100% 100%, 88% 100%, 88% 90%, 71% 90%, 71% 100%, 0 100%)
+}
+
+.blue-car img {
+  clip-path: polygon(0 0, 67% 0, 67% 15%, 86% 17%, 86% 0, 100% 0,
+    100% 100%, 86% 100%, 86% 83%, 67% 85%, 67% 100%, 0 100%)
+}
+
+.racer::before, .racer::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: var(--axle);
+  top: var(--inset);
+  width: var(--tire);
+  height: 16%;
+  border-radius: 24%;
+  background: repeating-linear-gradient(100deg, #0004 0 1px, transparent 1px 3px),
+    linear-gradient(#101010, #424244 25%, #19191b 50%, #363639 75%, #101010);
+  transform: translate(-50%, -50%) rotate(var(--steer, 0rad))
+}
+
+.racer::after { top: calc(100% - var(--inset)) }
 
 .o.selected, .o:focus-visible {
   z-index: 2
