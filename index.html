@@ -390,7 +390,11 @@
 
       .poster-column:nth-child(even) { padding-top: 24px }
 
-      .poster-column img {
+      .sleeves {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      .poster-board img {
         display: block;
         height: auto;
         border-radius: 10px;
@@ -398,7 +402,7 @@
         transition: translate .2s
       }
 
-      .poster-column img:is(:hover, :focus-visible) { translate: 0 -3px }
+      .poster-board img:is(:hover, :focus-visible) { translate: 0 -3px }
 
       #poster-preview {
         margin: auto;
@@ -706,12 +710,30 @@
             ]
           },
           {
-            title: 'Social Media Concept', brand: 'Sricure', image: 'img/p6.jpg',
-            paragraphs: ['Three posts form a continuous composition. Slices of fruit and a curl of water frame the Sricure wordmark, carrying the eye from one post to the next.']
+            title: 'Sricure — Social Media Concept (Unused)',
+            client: 'Sricure (Studio Sans)',
+            role: 'Visual & Brand Designer',
+            paragraphs: [
+              'An exploratory clinical social direction positioning Sricure as a science-led Ayurvedic formulation lab rather than a traditional herbal feed.',
+              'An unused social media direction for Sricure that reframed the brand through a clinical, research-lab lens. Clean white-and-sage framing, macro formulation textures, and structured philosophy/methodology tiles highlight its 40-year heritage without leaning on cliché herbal tropes.'
+            ],
+            gallery: {
+              folder: 'social media concept', label: 'Sricure social media concept',
+              images: [255, 256, 257]
+            }
           },
           {
-            title: 'Paper Sleeve Concepts', brand: 'Sindhi Sweets', image: 'img/p4.jpg',
-            paragraphs: ['A collection of paper sleeves pairs the Sindhi Sweets name with repeating geometric patterns. Each variation explores a different relationship between the lettering, the colour of the band and the scale of the pattern.']
+            title: 'Sindhi Sweets — QSR Wrap Sleeve Ideations',
+            client: 'Sindhi Sweets',
+            role: 'Visual & Brand Designer',
+            paragraphs: [
+              'Eight bold, heritage-inspired paper sleeve directions for Sindhi Sweets’ QSR wraps, balancing high-impact shelf contrast with nostalgic Indian geometry.',
+              'Eight wrap-sleeve concepts for Sindhi Sweets (“Since 1976”), testing how traditional geometric motifs, rich color blocking, and clear wordmark framing hold up on fast-moving QSR food packaging.'
+            ],
+            gallery: {
+              folder: 'sindhi sweets paper sleeve', label: 'Sindhi Sweets wrap sleeve',
+              layout: 'sleeves', images: [262, 263, 264, 265, 266, 267, 268, 269]
+            }
           },
           {
             title: 'Animal Playing Cards', brand: 'PEP', image: 'img/p7.jpg',
@@ -881,6 +903,15 @@
       preview.onclick = () => preview.close();
 
       function artwork(project) {
+        if (project.gallery) {
+          const { folder, label, layout = '', images } = project.gallery;
+          const items = images.map((id, index) =>
+            `<img src="img/${folder}/web-${id}.png" alt="${label} ${index + 1}" decoding="async">`
+          );
+          return `<div class="poster-board" aria-label="${label}" role="region">
+            <div class="poster-columns ${layout}">${items.join('')}</div>
+          </div>`;
+        }
         if (project.banners) {
           const banners = project.banners.map(color =>
             `<img src="img/happinest-${color}.webp" alt="Happinest ${color} fridge banner — Naturally Golden Yellow Yolk">`
