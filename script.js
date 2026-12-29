@@ -163,16 +163,16 @@ const fit = () => {
 const racers = document.querySelectorAll('.racer');
 
 function fitTrack() {
-  // Turn the course lengthwise on phones and leave room for the outside lane.
+  // Turn both courses lengthwise on phones and leave clearance for rotation.
   const { clientWidth: width, clientHeight: height } = document.documentElement;
   const portrait = height > width;
-  const margin = Math.max(...Array.from(racers, car => car.offsetWidth));
+  const margin = Math.ceil(.65 * Math.max(...Array.from(racers, car => car.offsetWidth)));
   const point = (u, v) => {
     const [x, y] = portrait ? [1 - v, u] : [u, v];
     return `${margin + x * (width - 2 * margin)} ${margin + y * (height - 2 * margin)}`;
   };
   // Continuous tangents through the bends and across the start line.
-  const track = [
+  const redTrack = [
     `M ${point(0, .5)}`,
     `C ${point(0, .18)} ${point(.08, 0)} ${point(.21, 0)}`,
     `C ${point(.43, 0)} ${point(.57, 1)} ${point(.79, 1)}`,
@@ -181,7 +181,18 @@ function fitTrack() {
     `C ${point(.57, 0)} ${point(.43, 1)} ${point(.21, 1)}`,
     `C ${point(.08, 1)} ${point(0, .82)} ${point(0, .5)} Z`
   ].join(' ');
-  for (const car of racers) car.style.offsetPath = `path("${track}")`;
+  // Start on the opposite side, heading down into a wider, asymmetric loop.
+  const blueTrack = [
+    `M ${point(1, .5)}`,
+    `C ${point(1, .83)} ${point(.89, 1)} ${point(.72, 1)}`,
+    `C ${point(.48, 1)} ${point(.47, .27)} ${point(.18, .27)}`,
+    `C ${point(.06, .27)} ${point(0, .39)} ${point(0, .59)}`,
+    `C ${point(0, .81)} ${point(.08, .92)} ${point(.2, .92)}`,
+    `C ${point(.44, .92)} ${point(.55, 0)} ${point(.78, 0)}`,
+    `C ${point(.92, 0)} ${point(1, .2)} ${point(1, .5)} Z`
+  ].join(' ');
+  document.querySelector('.red-car').style.offsetPath = `path("${redTrack}")`;
+  document.querySelector('.blue-car').style.offsetPath = `path("${blueTrack}")`;
 }
 
 function layout() {

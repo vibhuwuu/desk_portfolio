@@ -85,15 +85,12 @@ html, body {
   filter: drop-shadow(2px 4px 3px #30160880);
   pointer-events: none;
   z-index: 1;
-  animation: race 14s linear infinite;
-  transform: translateY(-58%)
+  animation: race 14s linear infinite
 }
 
 .blue-car {
   width: clamp(88px, 15.5vmin, 164px);
-  /* The blue car's nose points down and left in the source photo. */
-  transform: translateY(52%) rotate(-16deg) scaleX(-1);
-  animation-name: chase
+  animation: chase 16.5s linear infinite
 }
 
 @keyframes race {
@@ -628,6 +625,7 @@ a.tool {
   }
 
   .racer { animation-duration: 10s }
+  .blue-car { animation-duration: 12s }
 
   h1 {
     left: 20px;
