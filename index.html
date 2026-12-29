@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Ayushman Singh’s desk</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Permanent+Marker&family=DM+Sans&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0
+      }
+
+      html, body {
+        height: 100%;
+        overflow: hidden;
+        font-family: 'DM Sans', sans-serif;
+        background: repeating-linear-gradient(45deg, #b8763f 0 60px, #ad6c37 60px 120px, #bd7c45 120px 180px)
+      }
+
+      #desk {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1600px;
+        height: 960px
+      }
+
+      .mat {
+        position: absolute;
+        inset: 50px 120px;
+        border-radius: 14px;
+        background: linear-gradient(#ffffff30 1px, #0000 1px) 0 0/48px 48px, linear-gradient(90deg, #ffffff30 1px, #0000 1px) 0 0/48px 48px, #2b6248;
+        box-shadow: 14px 18px 30px #0006
+      }
+
+      .o {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: var(--w);
+        height: var(--h);
+        rotate: var(--r);
+        border: 0;
+        border-radius: 8px;
+        background: var(--c);
+        color: #fff;
+        font: 34px/1.2 'Permanent Marker', cursive;
+        box-shadow: 10px 14px 18px #0007;
+        transition: translate .2s, box-shadow .2s;
+        padding: 20px;
+        text-align: center
+      }
+
+      button.o {
+        cursor: pointer
+      }
+
+      button.book:hover, button.book:focus-visible {
+        translate: -6px -10px;
+        box-shadow: 22px 30px 30px #0006;
+        outline: 3px solid #fff
+      }
+
+      .o small {
+        display: block;
+        font: 600 24px 'Caveat', cursive
+      }
+
+      .book:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 28px;
+        width: 14px;
+        background: #0007
+      }
+
+      .note {
+        color: #3a2a20;
+        font: 600 30px/1.1 'Caveat', cursive;
+        border-radius: 2px;
+        box-shadow: 5px 8px 10px #0005;
+        display: grid;
+        place-content: center
+      }
+
+      .car {
+        width: 130px;
+        height: 60px;
+        border-radius: 30px 40px 14px 14px;
+        padding: 0
+      }
+
+      .car:before, .car:after {
+        content: "";
+        position: absolute;
+        width: 30px;
+        height: 12px;
+        background: #111;
+        border-radius: 4px;
+        left: 16px;
+        top: -9px;
+        box-shadow: 68px 0 #111
+      }
+
+      .car:after {
+        top: 57px
+      }
+
+      .o.movable {
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+        transition: scale .2s ease-out, filter .2s ease-out
+      }
+
+      .movable[aria-pressed="true"], .movable:focus-visible {
+        outline: 3px dashed #ffdf73;
+        outline-offset: 6px;
+        z-index: 2
+      }
+
+      .o.movable.dragging {
+        cursor: grabbing;
+        z-index: 3
+      }
+
+      .movable.dragging, .movable:focus-visible {
+        scale: 1.12;
+        filter: drop-shadow(5px 12px 8px #0006)
+      }
+
+      @media (hover: hover) {
+        .movable:hover {
+          scale: 1.12;
+          filter: drop-shadow(5px 12px 8px #0006);
+          z-index: 1
+        }
+
+        .blue-car:hover { scale: 1.45 }
+      }
+
+      .o.blue-car {
+        padding: 0;
+        box-shadow: none
+      }
+
+      .blue-car img {
+        pointer-events: none;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(4px 6px 4px #0007)
+      }
+
+      h1 {
+        position: absolute;
+        left: 600px;
+        top: 80px;
+        width: 420px;
+        font: 64px/1.1 'Permanent Marker', cursive;
+        color: #ffd86b;
+        rotate: -2deg;
+        text-align: center
+      }
+
+      h1 small {
+        display: block;
+        font: 600 32px 'Caveat', cursive;
+        color: #fff
+      }
+
+      .sun {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(125deg, #ffd27a88, #ff9a3c22 45%, #3b1c3a66);
+        mix-blend-mode: soft-light
+      }
+
+      .leaves {
+        position: fixed;
+        right: -60px;
+        top: -60px;
+        width: 60vmax;
+        height: 60vmax;
+        pointer-events: none;
+        mix-blend-mode: multiply;
+        opacity: .38;
+        filter: blur(9px);
+        transform-origin: 100% 0;
+        animation: sway 7s ease-in-out infinite alternate
+      }
+
+      @keyframes sway {
+        to {
+          rotate: 4deg;
+          translate: -12px 8px
+        }
+      }
+
+      #view {
+        position: fixed;
+        inset: 0;
+        background: #1b1009e0;
+        display: none;
+        place-items: center;
+        touch-action: none
+      }
+
+      #view.on {
+        display: grid
+      }
+
+      .spread {
+        position: relative;
+        width: min(92vw, 1200px);
+        aspect-ratio: 16/10;
+        max-height: 75vh;
+        perspective: 2200px
+      }
+
+      .pg {
+        position: absolute;
+        top: 0;
+        width: 50%;
+        height: 100%;
+        background: #fbf6ea;
+        padding: 4%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        text-align: center;
+        overflow: hidden;
+        color: #33241c
+      }
+
+      .pg img {
+        max-width: 100%;
+        max-height: 78%;
+        object-fit: contain
+      }
+
+      .pg h2 {
+        font: clamp(22px, 3vw, 38px) 'Permanent Marker', cursive
+      }
+
+      .pg p {
+        font: 600 clamp(18px, 2vw, 26px) 'Caveat', cursive
+      }
+
+      #view:has(.sketchbook) {
+        width: 100vw;
+        height: 100dvh
+      }
+
+      .spread.sketchbook {
+        width: min(96vw, 1740px);
+        height: min(82dvh, 940px, calc(100dvh - 156px));
+        max-height: none;
+        aspect-ratio: auto;
+        background: radial-gradient(#97764b25 .8px, transparent 1px) 0 0 / 17px 17px, #fffaf0;
+        color: #33241c;
+        box-shadow: 0 4px #e7dcc6, 0 6px #b9a88e, 0 10px #f6ebd6, 0 22px 48px #0009;
+        border-radius: 4px
+      }
+
+      .sketchbook::before {
+        content: "";
+        position: absolute;
+        inset: -13px 4% auto;
+        height: 38px;
+        background-image:
+          linear-gradient(90deg, transparent 13px, #27221e 13px, #ccc 16px, #211f1a 19px, transparent 19px),
+          radial-gradient(circle at 50% 27px, #261f19 5px, #c9bda6 6px, transparent 7px);
+        background-size: 32px 28px, 32px 38px;
+        background-repeat: round no-repeat;
+        background-position: left top
+      }
+
+      .project {
+        display: grid;
+        grid-template-columns: 37fr 63fr;
+        grid-template-rows: minmax(0, 1fr);
+        gap: 3%;
+        padding: 44px 3% 26px;
+        height: 100%;
+        animation: reveal .28s ease-out
+      }
+
+      @keyframes reveal {
+        from { opacity: .35; transform: translateY(7px) }
+      }
+
+      .project article {
+        min-width: 0;
+        max-height: 100%;
+        align-self: center;
+        overflow: auto;
+        touch-action: pan-y;
+        padding: 0 6px 4px 0;
+        overflow-wrap: anywhere;
+        scrollbar-width: thin
+      }
+
+      .project h2 {
+        font: clamp(21px, 2.35vw, 35px)/1.15 'Permanent Marker', cursive
+      }
+
+      .project strong {
+        display: inline-block;
+        margin-top: 12px;
+        background: linear-gradient(transparent 55%, #ffdd79 55%);
+        font: 600 clamp(19px, 2vw, 26px)/1.2 'Caveat', cursive
+      }
+
+      .project p {
+        margin-top: .9em;
+        font: clamp(15px, 1.2vw, 17px)/1.48 'DM Sans', sans-serif
+      }
+
+      .project img {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        object-fit: contain;
+        filter: drop-shadow(2px 5px 6px #38261038);
+        cursor: zoom-in
+      }
+
+      .fridge-banners {
+        display: grid;
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        gap: clamp(12px, 2.5dvh, 28px);
+        min-width: 0;
+        align-self: center;
+        max-height: 100%
+      }
+
+      .fridge-banners img {
+        display: block;
+        aspect-ratio: 3108 / 600;
+        height: auto;
+        max-height: 100%
+      }
+
+      @media (max-width: 700px) {
+        .project:has(.fridge-banners) {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: minmax(0, 1fr) minmax(0, 44%);
+          gap: 16px
+        }
+
+        .fridge-banners { gap: 10px }
+      }
+
+      .poster-board {
+        min-width: 0;
+        overflow: auto;
+        align-self: center;
+        max-height: 100%;
+        touch-action: pan-y;
+        scrollbar-width: thin;
+        padding: 5px
+      }
+
+      .poster-columns {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        align-items: center
+      }
+
+      .poster-columns.festive {
+        grid-template-columns: 3fr 1.95fr 3fr 3fr
+      }
+
+      .poster-column {
+        display: grid;
+        min-width: 0;
+        gap: 12px
+      }
+
+      .poster-column:nth-child(even) { padding-top: 24px }
+
+      .poster-column img {
+        display: block;
+        height: auto;
+        border-radius: 10px;
+        filter: drop-shadow(0 2px 2px #38261028);
+        transition: translate .2s
+      }
+
+      .poster-column img:is(:hover, :focus-visible) { translate: 0 -3px }
+
+      #poster-preview {
+        margin: auto;
+        border: none;
+        background: transparent;
+        max-width: 98vw;
+        max-height: 96dvh;
+        cursor: zoom-out
+      }
+
+      #poster-preview::backdrop { background: #160f0af2 }
+
+      #poster-preview img {
+        display: block;
+        max-width: 98vw;
+        max-height: 96dvh
+      }
+
+      @media (max-width: 950px) {
+        .poster-columns, .poster-columns.festive {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-items: start
+        }
+      }
+
+      @media (max-width: 560px) {
+        .poster-columns, .poster-columns.festive { grid-template-columns: 1fr }
+        .poster-column:nth-child(even) { padding-top: 0 }
+      }
+
+      .project-nav {
+        position: absolute;
+        bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: white;
+        font: 16px 'DM Sans', sans-serif
+      }
+
+      .project-nav[hidden] { display: none }
+      .project-nav button { position: static }
+      .project-nav button:disabled { opacity: .45; cursor: default }
+
+      @media (max-width: 700px) {
+        .project {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          padding: 36px 3% 16px;
+          gap: 2%
+        }
+
+        .project h2 { font-size: clamp(16px, 4.6vw, 22px) }
+        .project p { font-size: 14px }
+        .project-nav { gap: 8px }
+        .project-nav button { padding: 7px 14px; font-size: 20px }
+      }
+
+      .l {
+        left: 0;
+        border-right: 1px solid #0002
+      }
+
+      .r {
+        left: 50%
+      }
+
+      .leaf {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 50%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transform-origin: 0 50%;
+        transition: transform .7s ease-in-out
+      }
+
+      .leaf .pg {
+        left: 0;
+        width: 100%;
+        backface-visibility: hidden
+      }
+
+      .leaf .back {
+        transform: rotateY(180deg)
+      }
+
+      .tool {
+        position: absolute;
+        border: 0;
+        border-radius: 30px;
+        background: #ffd86b;
+        color: #2b1b10;
+        font: 600 24px 'Caveat', cursive;
+        padding: 8px 22px;
+        cursor: pointer
+      }
+
+      #close {
+        right: 16px;
+        top: 16px
+      }
+
+      #cue {
+        bottom: 22px
+      }
+
+      a.tool {
+        text-decoration: none;
+        position: static;
+        font-size: 26px
+      }
+
+      @media (max-width: 700px) {
+        #desk {
+          width: 420px;
+          height: 820px
+        }
+
+        .mat {
+          inset: 10px 6px
+        }
+
+        .o {
+          left: var(--mx);
+          top: var(--my);
+          width: var(--mw);
+          height: var(--mh);
+          font-size: 21px;
+          padding: 8px
+        }
+
+        .o small {
+          font-size: 17px
+        }
+
+        .note {
+          font-size: 19px
+        }
+
+        .car {
+          width: 80px;
+          height: 36px
+        }
+
+        .car:before, .car:after {
+          width: 18px;
+          left: 10px;
+          box-shadow: 42px 0 #111
+        }
+
+        .car:after {
+          top: 33px
+        }
+
+        h1 {
+          left: 20px;
+          width: 380px;
+          top: 22px;
+          font-size: 34px
+        }
+
+        h1 small {
+          font-size: 20px
+        }
+
+        .spread {
+          aspect-ratio: 3/4;
+          width: 92vw
+        }
+
+        .pg, .r, .leaf {
+          left: 0;
+          width: 100%
+        }
+
+        .pg.l {
+          display: none
+        }
+      }
+
+      .spread.album {
+        width: min(94vw, 1240px, calc((100dvh - 150px) * 1.6));
+        aspect-ratio: 8/5;
+        max-height: none;
+        box-shadow: 0 4px #dfd4bf, 0 7px #35507a, 0 20px 42px #0008
+      }
+
+      .album .pg {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: minmax(0, 1fr);
+        padding: 3.5% 4%;
+        gap: clamp(5px, 1vw, 14px);
+        width: 50%
+      }
+      .album .r, .album .leaf { left: 50%; width: 50% }
+      .album .leaf .pg { width: 100%; padding: 7% 8% }
+      .album :is(.l,.back) { background: linear-gradient(to left,#dfd3bc,#fbf6ea 6%) }
+      .album :is(.r,.front) { background: linear-gradient(to right,#e4d8c3,#fbf6ea 6%) }
+      .album .pg img {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        max-height: 100%;
+        object-fit: cover;
+        cursor: zoom-in
+      }
+      .album .trio {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        grid-template-rows: 42fr 58fr
+      }
+      .album .trio img:first-child { grid-column: span 2 }
+      .album .trio.reverse img:first-child { grid-row: 2 }
+      .album .trio.reverse { grid-template-rows: 58fr 42fr }
+
+      @media (max-width: 700px) and (orientation: portrait) {
+        .spread.album {
+          width: min(94vw, calc((100dvh - 150px) * .68));
+          aspect-ratio: .68;
+          background: #fbf6ea
+        }
+        .album .pg { width: 100%; left: 0; background: none; border: none }
+        .album .pg.r { height: 70%; padding-bottom: 0 }
+        .album .pg.l {
+          top: 70%;
+          height: 30%;
+          grid-template: minmax(0,1fr) / none;
+          grid-auto-flow: column;
+          grid-auto-columns: minmax(0,1fr)
+        }
+        .album .pg.l img { grid-area: auto }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none!important;
+          transition: none!important
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main id="desk">
+      <div class="mat"></div>
+      <h1>Ayushman Singh<small>Visual and UI/UX designer. Open a book.</small></h1>
+    </main>
+    <div class="sun"></div>
+    <svg class="leaves" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <div id="view" role="dialog" aria-modal="true" aria-label="Open book">
+      <div class="spread"></div>
+      <button class="tool" id="close">Close book ✕</button>
+      <button class="tool" id="cue"></button>
+      <nav class="project-nav" aria-label="Projects" hidden>
+        <button class="tool" id="previous">← Previous</button>
+        <span aria-live="polite"></span>
+        <button class="tool" id="next">Next →</button>
+      </nav>
+    </div>
+
+    <dialog id="poster-preview" aria-label="Enlarged artwork">
+      <img alt="">
+    </dialog>
+
+    <script>
+      /* EDIT HERE: page = [title, text, image, link] */
+      const soon = t => [t, 'Add your artwork here'];
+      const campaignCopy = {
+        title: 'Festive Campaigns & Visual Communication',
+        brand: 'Sricure',
+        paragraphs: [
+          "A series of festive and brand communication creatives developed for Sricure, an Ayurvedic formulation lab.",
+          "The project explores how a healthcare and wellness brand can communicate its identity through culturally relevant festive campaigns while maintaining a consistent and recognisable visual language.",
+          "From conceptualising visual themes and selecting colour palettes to experimenting with typography, product compositions, illustrations and lighting, each creative was designed to balance the brand's identity with the emotion and symbolism of the occasion.",
+          "The objective was to create engaging, visually distinctive communication that connects traditional values with a contemporary brand aesthetic."
+        ]
+      };
+      const BOOKS = {
+        work: [
+          {
+            ...campaignCopy,
+            posters: [
+              [[317, 'Navratri greeting with marigolds'], [46, 'Diwali diya in a floral rangoli']],
+              [[259, 'Celebrate good health'], [270, 'Diverse expertise'], [271, 'Victory of good health']],
+              [[258, 'Dussehra at sunset'], [48, 'Lord Dhanvantari']],
+              [[47, 'Diwali lamps'], [311, 'Gandhi Jayanti tribute']]
+            ]
+          },
+          {
+            title: 'Packaging Colour Studies', brand: 'Sricure', image: 'img/p3.jpg',
+            paragraphs: ['Three carton designs explore red, yellow and navy palettes. The unfolded layouts show how each colour carries from the front panel to the product details on the sides.']
+          },
+          {
+            title: 'Sricure — B2B PCD Posters',
+            client: 'Sricure (Studio Sans)',
+            paragraphs: [
+              'Promotional poster series for Sricure’s Ayurveda PCD starter kits, structured to make product bundles, quantities, and ₹10,000 offer pricing easy to scan at a glance.',
+              'A three-variation B2B poster set designed to pitch Ayurveda PCD franchise kits to distributors. Built around earthy botanical tones, clear hierarchy for SKUs and inclusions, and high-contrast pricing blocks for quick sharing across digital and print channels.'
+            ],
+            posters: [
+              [[44, 'PCD starter kit with individual quantity labels']],
+              [[254, 'PCD starter kit on dark green']],
+              [[45, 'PCD starter kit with a two-column checklist']]
+            ]
+          },
+          {
+            title: 'Social Media Concept', brand: 'Sricure', image: 'img/p6.jpg',
+            paragraphs: ['Three posts form a continuous composition. Slices of fruit and a curl of water frame the Sricure wordmark, carrying the eye from one post to the next.']
+          },
+          {
+            title: 'Paper Sleeve Concepts', brand: 'Sindhi Sweets', image: 'img/p4.jpg',
+            paragraphs: ['A collection of paper sleeves pairs the Sindhi Sweets name with repeating geometric patterns. Each variation explores a different relationship between the lettering, the colour of the band and the scale of the pattern.']
+          },
+          {
+            title: 'Animal Playing Cards', brand: 'PEP', image: 'img/p7.jpg',
+            paragraphs: ['Each card introduces an animal through a photograph, a prominent name and a set of facts. Colour and illustration give each animal its own setting while the consistent layout makes the cards easy to compare.']
+          },
+          {
+            title: 'Social Media Grid', brand: 'Ajewels by Anmol', image: 'img/p8.jpg',
+            paragraphs: ['Fashion portraits alternate with close-up jewellery illustrations. The two rows move between the full outfit and the details of individual pieces.']
+          },
+          {
+            title: 'Happinest — Backlit Retail Fridge Banners',
+            client: 'Happinest',
+            role: 'Visual Designer',
+            paragraphs: [
+              'A three-colorway backlit display banner series designed for the top of Happinest’s mall retail fridges, built for instant shelf visibility and quick product recognition.',
+              "Three backlit header banner variations created for Happinest’s retail fridge units in malls. Designed in cream, golden yellow, and vibrant orange palettes with bold, high-contrast typography and sticker-style packaging cutouts to catch shoppers' eyes from a distance and spotlight their antibiotic-free, golden-yolk eggs."
+            ],
+            banners: ['orange', 'golden-yellow', 'cream']
+          }
+        ],
+        illus: [soon('Illustration'), soon('Characters'), soon('Sketches')],
+        // Each spread starts with the right-hand feature, then the left-hand photos.
+        photo: [
+          [[9068866,'Red chrysanthemum'], [16542740,'White blossoms against black'], [9068864,'A fading rose'], [8355751,'Veins of a green leaf']],
+          [[8355779,'Monochrome station platform'], [40003591,'Building under construction'], [16542741,'Stacked steel beams'], [16542742,'Bird on a brick wall']],
+          [[9068867,'Wet leaves against blue'], [9068861,'Raindrops on a ledge'], [16542743,'Clover on the ground'], [9068852,'Dense green foliage']],
+          [[9068854,'Cars beneath a cloudy sky'], [16542744,'Sunset between steel rods'], [16542745,'Railway lines at dusk']],
+          [[8328030,'Red flowers against a bright sky'], [40003665,'Framed orange flowers'], [8355767,'Hanging red blossoms'], [9068863,'Yellow flower in sunlight']],
+          [[9068860,'Looking up a tree trunk'], [16542747,'Sunlight through clouds'], [9068857,'Treetops under a blue sky']],
+          [[9068853,'Flames in a bowl'], [8355776,'Bird in the twilight sky'], [8355777,'A dark object on the forest floor'], [8355778,'Trees at dusk']],
+          [[16542746,'Leaves seen from below'], [9068856,'Three friends posing together'], [8355780,'Sneaker beside a flowerpot']]
+        ],
+        about: [
+          ['About me', 'Visual and brand designer at Studio Sans. M.Des in Experience Design, NIFT Panchkula.'],
+          ['Resume', 'Opens as a PDF', '', 'resume.pdf']
+        ]
+      };
+
+      /* desktop x,y,w,h,tilt then phone x,y,w,h */
+      const ITEMS = [
+        ['work', 'Work book', 'Projects', '#1f1f22', 190, 250, 400, 520, -5, 30, 150, 220, 290],
+        ['illus', 'Illustration', 'Sketchbook', '#d59a1e', 805, 410, 280, 330, -8, 250, 255, 155, 185],
+        ['photo', 'Photo album', 'My Pexels shots', '#35507a', 1080, 130, 330, 260, 5, 30, 465, 200, 150],
+        ['about', 'About me / CV', 'Open folder', '#d9b77c', 1260, 470, 200, 280, 4, 250, 580, 140, 170]
+      ];
+
+      const desk = document.querySelector('#desk');
+
+      function add(tag, cls, html, c, p) {
+        const e = document.createElement(tag);
+        e.className = 'o ' + cls;
+        e.innerHTML = html;
+        e.style.cssText = ['x', 'y', 'w', 'h']
+          .map((k, i) => `--${k}:${p[i]}px;--m${k}:${p[i+5]}px`)
+          .join(';') + `;--r:${p[4]}deg;--c:${c}`;
+        desk.append(e);
+        return e
+      }
+
+      ITEMS.forEach(([id, t, s, c, ...p]) =>
+        add('button', 'book', `${t}<small>${s}</small>`, c, p).onclick = () => open_(id)
+      );
+
+      [
+        ['UI/UX design', '#ffe476', 590, 240, -7, 20, 645],
+        ['Graphic design', '#ffadc0', 930, 260, 5, 130, 660],
+        ['Artist', '#a8e0f0', 1270, 330, -4, 20, 730],
+        ['Graffiti', '#c6ee8d', 600, 760, 6, 130, 740],
+        ['Hand lettering', '#ffc27a', 750, 765, -5, 135, 380]
+      ].forEach(([t, c, x, y, r, mx, my]) =>
+        add('button', 'note movable', t, c, [x, y, 140, 120, r, mx, my, 100, 70])
+      );
+
+      add('button', 'car movable', '', '#e8382f', [780, 270, 130, 60, 18, 215, 740, 80, 36]).setAttribute('aria-label', 'Hot Wheels car');
+      add('button', 'blue-car movable', '<img src="img/blue-car.png" alt="Blue twin-engine toy car">', 'transparent',
+        [470, 790, 130, 60, -12, 290, 780, 80, 36]);
+
+      const L = document.querySelector('.leaves');
+      for (let i = 0; i < 22; i++) {
+        const x = 98 - (i * 37 % 70), y = 2 + (i * 23 % 62);
+        L.innerHTML += `<path d="M0 0Q8 -7 17 0Q8 7 0 0" transform="translate(${x} ${y}) rotate(${i*47})" fill="#3a2410"/>`
+      }
+
+      const fit = () => {
+        const m = innerWidth <= 700, s = Math.min(innerWidth / (m ? 420 : 1600), innerHeight / (m ? 820 : 960));
+        desk.style.transform = `translate(-50%,-50%) scale(${s})`
+      };
+
+      onresize = fit;
+      fit();
+
+      let selected = null, drag = null;
+
+      function selectItem(item) {
+        selected?.setAttribute('aria-pressed', 'false');
+        selected = item;
+        selected?.setAttribute('aria-pressed', 'true');
+      }
+
+      function positionItem(item, x, y) {
+        // Store separate desk coordinates for the desktop and phone layouts.
+        const prefix = innerWidth <= 700 ? '--m' : '--';
+        const w = item.offsetWidth, h = item.offsetHeight;
+        const angle = parseFloat(item.style.getPropertyValue('--r')) * Math.PI / 180;
+        const sin = Math.abs(Math.sin(angle)), cos = Math.abs(Math.cos(angle));
+        const dx = Math.max(0, (w * cos + h * sin - w) / 2);
+        const dy = Math.max(0, (h * cos + w * sin - h) / 2) + (item.matches('.car') ? 10 : 0);
+        const clamp = (value, margin, limit) => Math.max(margin, Math.min(value, limit - margin));
+        item.style.setProperty(prefix + 'x', clamp(x, dx, desk.clientWidth - w) + 'px');
+        item.style.setProperty(prefix + 'y', clamp(y, dy, desk.clientHeight - h) + 'px');
+      }
+
+      document.addEventListener('pointerdown', e => {
+        if (!drag && !e.target.closest('.movable')) selectItem(null);
+      });
+
+      for (const item of desk.querySelectorAll('.movable')) {
+        item.setAttribute('aria-pressed', 'false');
+        item.title = 'Drag to move or select and use arrow keys';
+        item.onclick = () => selectItem(item);
+        item.onpointerdown = e => {
+          if (!e.isPrimary || e.button !== 0 || drag) return;
+          selectItem(item);
+          item.setPointerCapture(e.pointerId);
+          drag = {
+            id: e.pointerId, x: e.clientX, y: e.clientY,
+            left: item.offsetLeft, top: item.offsetTop,
+            scale: desk.getBoundingClientRect().width / desk.offsetWidth
+          };
+        };
+        item.onpointermove = e => {
+          if (drag?.id !== e.pointerId || !item.hasPointerCapture(e.pointerId)) return;
+          const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+          if (!item.classList.contains('dragging') && Math.hypot(dx, dy) < 3) return;
+          item.classList.add('dragging');
+          positionItem(item, drag.left + dx / drag.scale, drag.top + dy / drag.scale);
+        };
+        item.onlostpointercapture = e => {
+          if (drag?.id !== e.pointerId) return;
+          item.classList.remove('dragging');
+          drag = null;
+        };
+        item.onkeydown = e => {
+          if (e.key === 'Escape') {
+            selectItem(null);
+            item.blur();
+            return;
+          }
+          const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+          if (!direction || drag) return;
+          e.preventDefault();
+          selectItem(item);
+          const step = e.shiftKey ? 20 : 5;
+          positionItem(item, item.offsetLeft + direction[0] * step, item.offsetTop + direction[1] * step);
+        };
+      }
+
+      const view = document.querySelector('#view'), spread = document.querySelector('.spread'), cue = document.querySelector('#cue');
+      let book, i = 0, busy = false, opener;
+
+      const nav = document.querySelector('.project-nav');
+      const previous = nav.querySelector('#previous');
+      const next = nav.querySelector('#next');
+      let turnTimer, lastWheel = 0;
+
+      const preview = document.querySelector('#poster-preview');
+      preview.onclick = () => preview.close();
+
+      function artwork(project) {
+        if (project.banners) {
+          const banners = project.banners.map(color =>
+            `<img src="img/happinest-${color}.webp" alt="Happinest ${color} fridge banner — Naturally Golden Yellow Yolk">`
+          );
+          return `<div class="fridge-banners">${banners.join('')}</div>`;
+        }
+        if (!project.posters) {
+          return `<img src="${project.image}" alt="${project.brand} — ${project.title}">`;
+        }
+        const columns = project.posters.map(column => {
+          const images = column.map(([id, alt]) =>
+            `<img src="img/sricure/${id}.webp" alt="${alt}">`
+          ).join('');
+          return `<div class="poster-column">${images}</div>`;
+        });
+        return `<div class="poster-board" aria-label="Sricure posters" role="region">
+          <div class="poster-columns ${columns.length === 4 ? 'festive' : ''}">${columns.join('')}</div>
+        </div>`;
+      }
+
+      function showProject() {
+        const project = book[i];
+        spread.innerHTML = `<div class="project">
+          <article tabindex="0">
+            <h2>${project.title}</h2>
+            ${project.brand ? `<strong>Brand: ${project.brand}</strong>` : ''}
+            ${project.paragraphs.map(text => `<p>${text}</p>`).join('')}
+            ${project.client ? `<strong>Client: ${project.client}</strong>` : ''}
+            ${project.role ? `<br><strong>Role: ${project.role}</strong>` : ''}
+          </article>
+          ${artwork(project)}
+        </div>`;
+        enablePreview();
+        updateNav();
+      }
+
+      function enablePreview() {
+        for (const poster of spread.querySelectorAll('img')) {
+          poster.draggable = false;
+          poster.tabIndex = 0;
+          poster.setAttribute('role', 'button');
+          poster.setAttribute('aria-label', 'Enlarge ' + poster.alt);
+          poster.onclick = () => {
+            const image = preview.querySelector('img');
+            image.src = poster.src;
+            image.alt = poster.alt;
+            preview.showModal();
+          };
+          poster.onkeydown = e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              poster.click();
+            }
+          };
+        }
+      }
+
+      function updateNav() {
+        previous.disabled = i === 0;
+        next.disabled = i === book.length - 1;
+        nav.querySelector('span').textContent = `${i + 1} / ${book.length}`;
+      }
+
+      function page(p, cls) {
+        if (book === BOOKS.photo) {
+          const photos = cls === 'l' || cls === 'back' ? p.slice(1) : p.slice(0, 1);
+          const layout = photos.length === 3 ? (p[0][0] % 2 ? 'trio reverse' : 'trio') : '';
+          return `<div class="pg ${cls} ${layout}">${photos.map(([id, alt]) =>
+            `<img src="img/photo album/pexels-ayushman-68656330-${id}.jpg" alt="${alt}" draggable="false">`
+          ).join('')}</div>`;
+        }
+        return p
+        ? `<div class="pg ${cls}"><h2>${p[0]}</h2>${p[2]?`<img src="${p[2]}" alt="${p[0]}">`:''}<p>${p[1]||''}</p>${p[3]?`<a class="tool" href="${p[3]}" target="_blank">Open resume PDF</a>`:''}</div>`
+        : `<div class="pg ${cls}"></div>`;
+      }
+      const phone = () => innerWidth <= 700;
+      function left(n) {
+        if (book === BOOKS.photo) return book[n];
+        return n ? [book[n - 1][0], 'Keep scrolling'] : ['Hello', 'Scroll to flip'];
+      }
+
+      function show() {
+        if (book === BOOKS.work) return showProject();
+        spread.innerHTML = page(left(i), 'l') + page(book[i], 'r');
+        if (book === BOOKS.photo) {
+          enablePreview();
+          updateNav();
+          return;
+        }
+        cue.textContent = (i < book.length - 1 ? 'Scroll or swipe to flip' : 'Last page, scroll up to go back') + `  ${i+1}/${book.length}`
+      }
+
+      function flip(d) {
+        const n = i + d;
+        if (busy || n < 0 || n >= book.length) return;
+
+        if (book === BOOKS.work || (book === BOOKS.photo && phone())) {
+          i = n;
+          show();
+          return;
+        }
+        busy = true;
+        const a = Math.min(i, n), b = a + 1;
+        spread.innerHTML = page(left(a), 'l') + page(book[b], 'r') +
+          `<div class="leaf">${page(book[a],'front')}${page(left(b),'back')}</div>`;
+        const f = spread.querySelector('.leaf');
+        const turn = phone() ? 'rotateY(-105deg)' : 'rotateY(-180deg)';
+
+        if (d < 0) {
+          f.style.transition = 'none';
+          f.style.transform = turn
+        }
+
+        f.offsetWidth;
+        f.style.transition = '';
+        f.style.transform = d > 0 ? turn : 'none';
+
+        turnTimer = setTimeout(() => {
+          i = n;
+          busy = false;
+          show()
+        }, 720)
+      }
+
+      function open_(id) {
+        opener = document.activeElement;
+        book = BOOKS[id];
+        spread.classList.toggle('sketchbook', id === 'work');
+        spread.classList.toggle('album', id === 'photo');
+        nav.hidden = id !== 'work' && id !== 'photo';
+        nav.setAttribute('aria-label', id === 'photo' ? 'Photo spreads' : 'Projects');
+        cue.hidden = !nav.hidden;
+        i = 0;
+        view.classList.add('on');
+        show();
+        close_.focus()
+      }
+
+      const close_ = document.querySelector('#close');
+
+      function shut() {
+        clearTimeout(turnTimer);
+        busy = false;
+        view.classList.remove('on');
+        opener && opener.focus()
+      }
+
+      close_.onclick = shut;
+      previous.onclick = () => flip(-1);
+      next.onclick = () => flip(1);
+      cue.onclick = () => flip(1);
+
+      view.addEventListener('wheel', e => {
+        if (preview.open) return;
+        if (book === BOOKS.work) {
+          const board = e.target.closest('.poster-board');
+          if (board && board.scrollHeight > board.clientHeight) return;
+          const elapsed = e.timeStamp - lastWheel;
+          lastWheel = e.timeStamp;
+          if (elapsed < 180) return;
+        }
+        const article = e.target.closest('.project article');
+        if (article && (e.deltaY < 0 ? article.scrollTop > 0 :
+          article.scrollTop + article.clientHeight < article.scrollHeight - 1)) return;
+        if (Math.abs(e.deltaY) > 20) flip(Math.sign(e.deltaY))
+      }, { passive: true });
+
+      let s, swiped = false;
+      view.onpointercancel = () => s = null;
+      view.onpointerdown = e => {
+        swiped = false;
+        s = [e.clientX, e.clientY];
+      };
+      view.addEventListener('click', e => {
+        if (swiped && e.detail && book === BOOKS.photo) e.stopPropagation();
+      }, true);
+
+      view.onpointerup = e => {
+        if (!s) return;
+        const x = s[0] - e.clientX, y = s[1] - e.clientY, d = Math.abs(x) > Math.abs(y) ? x : y;
+        swiped = Math.abs(d) > 50;
+        if (swiped) flip(Math.sign(d))
+      };
+
+      onkeydown = e => {
+        if (!view.classList.contains('on')) return;
+        if (preview.open) return;
+        if (e.key === 'Escape') shut();
+        if (e.target.closest('.project article, .poster-board') && ['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        if (['ArrowRight', 'ArrowDown'].includes(e.key)) flip(1);
+        if (['ArrowLeft', 'ArrowUp'].includes(e.key)) flip(-1)
+      };
+    </script>
+  </body>
+</html>
