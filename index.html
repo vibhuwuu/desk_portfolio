@@ -48,19 +48,17 @@
         color: #fff;
         font: 34px/1.2 'Permanent Marker', cursive;
         box-shadow: 10px 14px 18px #0007;
-        transition: translate .2s, box-shadow .2s;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+        transition: translate .2s, box-shadow .2s, scale .2s ease-out, filter .2s ease-out;
         padding: 20px;
         text-align: center
       }
 
-      button.o {
-        cursor: pointer
-      }
-
-      button.book:hover, button.book:focus-visible {
+      .book:hover, .book:focus-visible {
         translate: -6px -10px;
-        box-shadow: 22px 30px 30px #0006;
-        outline: 3px solid #fff
+        box-shadow: 22px 30px 30px #0006
       }
 
       .o small {
@@ -110,37 +108,33 @@
         top: 57px
       }
 
-      .o.movable {
-        cursor: grab;
-        user-select: none;
-        touch-action: none;
-        transition: scale .2s ease-out, filter .2s ease-out
-      }
-
-      .movable[aria-pressed="true"], .movable:focus-visible {
-        outline: 3px dashed #ffdf73;
-        outline-offset: 6px;
+      .o.selected, .o:focus-visible {
         z-index: 2
       }
 
-      .o.movable.dragging {
+      .o:focus-visible {
+        outline: none;
+        filter: drop-shadow(0 0 8px #ffdf73)
+      }
+
+      .o.dragging {
         cursor: grabbing;
         z-index: 3
       }
 
-      .movable.dragging, .movable:focus-visible {
+      .o:not(.book):is(.dragging, :focus-visible) {
         scale: 1.12;
         filter: drop-shadow(5px 12px 8px #0006)
       }
 
       @media (hover: hover) {
-        .movable:hover {
+        .o:where(:not(.book)):hover {
           scale: 1.12;
-          filter: drop-shadow(5px 12px 8px #0006);
-          z-index: 1
+          filter: drop-shadow(5px 12px 8px #0006)
         }
 
-        .blue-car:hover { scale: 1.45 }
+        .o:where(:hover) { z-index: 1 }
+        .o.blue-car:hover { scale: 1.45 }
       }
 
       .o.blue-car {
@@ -863,7 +857,7 @@
       }
 
       ITEMS.forEach(([id, t, s, c, ...p]) =>
-        add('button', 'book', `${t}<small>${s}</small>`, c, p).onclick = () => open_(id)
+        add('button', 'book', `${t}<small>${s}</small>`, c, p).dataset.book = id
       );
 
       [
@@ -873,11 +867,11 @@
         ['Graffiti', '#c6ee8d', 600, 760, 6, 130, 740],
         ['Hand lettering', '#ffc27a', 750, 765, -5, 135, 380]
       ].forEach(([t, c, x, y, r, mx, my]) =>
-        add('button', 'note movable', t, c, [x, y, 140, 120, r, mx, my, 100, 70])
+        add('button', 'note', t, c, [x, y, 140, 120, r, mx, my, 100, 70])
       );
 
-      add('button', 'car movable', '', '#e8382f', [780, 270, 130, 60, 18, 215, 740, 80, 36]).setAttribute('aria-label', 'Hot Wheels car');
-      add('button', 'blue-car movable', '<img src="img/blue-car.png" alt="Blue twin-engine toy car">', 'transparent',
+      add('button', 'car', '', '#e8382f', [780, 270, 130, 60, 18, 215, 740, 80, 36]).setAttribute('aria-label', 'Hot Wheels car');
+      add('button', 'blue-car', '<img src="img/blue-car.png" alt="Blue twin-engine toy car">', 'transparent',
         [470, 790, 130, 60, -12, 290, 780, 80, 36]);
 
       const L = document.querySelector('.leaves');
@@ -897,9 +891,9 @@
       let selected = null, drag = null;
 
       function selectItem(item) {
-        selected?.setAttribute('aria-pressed', 'false');
+        selected?.classList.remove('selected');
         selected = item;
-        selected?.setAttribute('aria-pressed', 'true');
+        selected?.classList.add('selected');
       }
 
       function positionItem(item, x, y) {
@@ -916,15 +910,22 @@
       }
 
       document.addEventListener('pointerdown', e => {
-        if (!drag && !e.target.closest('.movable')) selectItem(null);
+        if (!drag && !e.target.closest('.o')) selectItem(null);
       });
 
-      for (const item of desk.querySelectorAll('.movable')) {
-        item.setAttribute('aria-pressed', 'false');
-        item.title = 'Drag to move or select and use arrow keys';
-        item.onclick = () => selectItem(item);
+      for (const item of desk.querySelectorAll('.o')) {
+        const bookId = item.dataset.book;
+        let moved = false;
+        item.title = (bookId ? 'Click to open. ' : '') + 'Drag or use arrow keys to move';
+        item.onclick = e => {
+          // A pointer click can follow a drag after pointer capture is released.
+          if (moved && e.detail !== 0) return;
+          if (bookId) open_(bookId);
+          else selectItem(item);
+        };
         item.onpointerdown = e => {
           if (!e.isPrimary || e.button !== 0 || drag) return;
+          moved = false;
           selectItem(item);
           item.setPointerCapture(e.pointerId);
           drag = {
@@ -936,7 +937,8 @@
         item.onpointermove = e => {
           if (drag?.id !== e.pointerId || !item.hasPointerCapture(e.pointerId)) return;
           const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-          if (!item.classList.contains('dragging') && Math.hypot(dx, dy) < 3) return;
+          if (!moved && Math.hypot(dx, dy) < 5) return;
+          moved = true;
           item.classList.add('dragging');
           positionItem(item, drag.left + dx / drag.scale, drag.top + dy / drag.scale);
         };
