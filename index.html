@@ -137,12 +137,12 @@
         .o.blue-car:hover { scale: 1.45 }
       }
 
-      .o.blue-car {
+      .o.cutout {
         padding: 0;
         box-shadow: none
       }
 
-      .blue-car img {
+      .cutout img {
         pointer-events: none;
         display: block;
         width: 100%;
@@ -871,8 +871,12 @@
       );
 
       add('button', 'car', '', '#e8382f', [780, 270, 130, 60, 18, 215, 740, 80, 36]).setAttribute('aria-label', 'Hot Wheels car');
-      add('button', 'blue-car', '<img src="img/blue-car.png" alt="Blue twin-engine toy car">', 'transparent',
+      add('button', 'cutout blue-car', '<img src="img/blue-car.png" alt="Blue twin-engine toy car">', 'transparent',
         [470, 790, 130, 60, -12, 290, 780, 80, 36]);
+      add('button', 'cutout', '<img src="img/headphones.png" alt="Navy blue JBL headphones">', 'transparent',
+        [132, 36, 246, 212, -9, 268, 119, 126, 109]);
+      add('button', 'cutout', '<img src="img/earbuds.png" alt="Coiled white wired earbuds">', 'transparent',
+        [618, 490, 166, 150, 8, 278, 462, 98, 90]);
 
       const L = document.querySelector('.leaves');
       for (let i = 0; i < 22; i++) {
