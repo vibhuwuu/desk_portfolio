@@ -160,47 +160,98 @@ const fit = () => {
   desk.style.transform = `translate(-50%,-50%) scale(${s})`
 };
 
-const racers = document.querySelectorAll('.racer');
+// Each car steers through the midpoints between fresh, independent waypoints.
+// Keeping all control points inside the viewport keeps the entire curve inside.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const cars = Array.from(document.querySelectorAll('.racer'), (element, index) => ({
+  element, start: index ? { x: .9, y: .8 } : { x: .1, y: .2 },
+  bend: { x: .25 + Math.random() * .5, y: Math.random() },
+  t: 0, speed: 0
+}));
 
-function fitTrack() {
-  // Turn both courses lengthwise on phones and leave clearance for rotation.
-  const { clientWidth: width, clientHeight: height } = document.documentElement;
-  const portrait = height > width;
-  const margin = Math.ceil(.65 * Math.max(...Array.from(racers, car => car.offsetWidth)));
-  const point = (u, v) => {
-    const [x, y] = portrait ? [1 - v, u] : [u, v];
-    return `${margin + x * (width - 2 * margin)} ${margin + y * (height - 2 * margin)}`;
-  };
-  // Continuous tangents through the bends and across the start line.
-  const redTrack = [
-    `M ${point(0, .5)}`,
-    `C ${point(0, .18)} ${point(.08, 0)} ${point(.21, 0)}`,
-    `C ${point(.43, 0)} ${point(.57, 1)} ${point(.79, 1)}`,
-    `C ${point(.92, 1)} ${point(1, .82)} ${point(1, .5)}`,
-    `C ${point(1, .18)} ${point(.92, 0)} ${point(.79, 0)}`,
-    `C ${point(.57, 0)} ${point(.43, 1)} ${point(.21, 1)}`,
-    `C ${point(.08, 1)} ${point(0, .82)} ${point(0, .5)} Z`
-  ].join(' ');
-  // Start on the opposite side, heading down into a wider, asymmetric loop.
-  const blueTrack = [
-    `M ${point(1, .5)}`,
-    `C ${point(1, .83)} ${point(.89, 1)} ${point(.72, 1)}`,
-    `C ${point(.48, 1)} ${point(.47, .27)} ${point(.18, .27)}`,
-    `C ${point(.06, .27)} ${point(0, .39)} ${point(0, .59)}`,
-    `C ${point(0, .81)} ${point(.08, .92)} ${point(.2, .92)}`,
-    `C ${point(.44, .92)} ${point(.55, 0)} ${point(.78, 0)}`,
-    `C ${point(.92, 0)} ${point(1, .2)} ${point(1, .5)} Z`
-  ].join(' ');
-  document.querySelector('.red-car').style.offsetPath = `path("${redTrack}")`;
-  document.querySelector('.blue-car').style.offsetPath = `path("${blueTrack}")`;
+function chooseDestination(car) {
+  const { start, bend, width, height } = car;
+  const heading = Math.atan2((bend.y - start.y) * height, (bend.x - start.x) * width);
+  // Prefer longer stretches and avoid abrupt U-turns near the corners.
+  let best = -Infinity;
+  for (let i = 0; i < 12; i++) {
+    const x = Math.random(), y = Math.random();
+    const dx = (x - bend.x) * width, dy = (y - bend.y) * height;
+    const turn = Math.atan2(dy, dx) - heading;
+    const distance = Math.hypot(dx, dy) / Math.hypot(width, height);
+    const alignment = Math.cos(turn);
+    const score = Math.min(distance, .5) + .28 * alignment + Math.random() * .32
+      - (alignment < -.92 ? 1 : 0);
+    if (score > best) {
+      best = score;
+      car.next = { x, y };
+    }
+  }
+  car.end = { x: (bend.x + car.next.x) / 2, y: (bend.y + car.next.y) / 2 };
+  car.pace = .25 + Math.random() * .16;
+}
+
+function drive(car, dt) {
+  const { start, bend, end, t, width, height, margin } = car;
+  // Interpolate along a quadratic curve. Its tangent also gives the steering angle.
+  const mix = (a, b) => a + (b - a) * t;
+  const ax = mix(start.x, bend.x), ay = mix(start.y, bend.y);
+  const bx = mix(bend.x, end.x), by = mix(bend.y, end.y);
+  const x = margin + mix(ax, bx) * width, y = margin + mix(ay, by) * height;
+  const dx = (bx - ax) * width, dy = (by - ay) * height;
+  car.element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) rotate(${Math.atan2(dy, dx)}rad)`;
+
+  const tangent = Math.hypot(dx, dy);
+  const cruise = car.pace * Math.hypot(width, height);
+  const target = Math.min(cruise, 2.6 * tangent + 30);
+  car.speed += (target - car.speed) * (1 - Math.exp(-4 * dt));
+  // Slow down for sharp bends so the nose follows the turn without snapping.
+  const ddx = (end.x - 2 * bend.x + start.x) * width;
+  const ddy = (end.y - 2 * bend.y + start.y) * height;
+  // The tangent changes linearly. Limit its next angle to four radians per second.
+  const slope = Math.tan(4 * dt);
+  const limit = Math.abs(dx * ddy - dy * ddx) - slope * (dx * ddx + dy * ddy);
+  const turnStep = limit > 0 ? slope * tangent * tangent / limit : 1;
+  car.t += Math.min(.05, dt * car.speed / Math.max(1, 2 * tangent), turnStep);
+  if (car.t >= 1) {
+    car.t = 0;
+    car.start = end;
+    car.bend = car.next;
+    chooseDestination(car);
+  }
 }
 
 function layout() {
   fit();
-  fitTrack();
+  const { clientWidth, clientHeight } = document.documentElement;
+  for (const car of cars) {
+    car.margin = Math.ceil(car.element.offsetWidth * .58);
+    car.width = clientWidth - 2 * car.margin;
+    car.height = clientHeight - 2 * car.margin;
+    if (!car.end) chooseDestination(car);
+    drive(car, 0);
+  }
 }
+
+let frame, lastFrame;
+function animateCars(now) {
+  const dt = Math.max(0, Math.min(.05, (now - lastFrame) / 1000));
+  lastFrame = now;
+  for (const car of cars) drive(car, dt);
+  frame = requestAnimationFrame(animateCars);
+}
+
+function updateMotion() {
+  cancelAnimationFrame(frame);
+  lastFrame = performance.now();
+  if (!reducedMotion.matches && !document.hidden) frame = requestAnimationFrame(animateCars);
+}
+
 window.addEventListener('resize', layout);
+document.addEventListener('visibilitychange', updateMotion);
+reducedMotion.addEventListener('change', updateMotion);
 layout();
+updateMotion();
 
 let selected = null, drag = null;
 

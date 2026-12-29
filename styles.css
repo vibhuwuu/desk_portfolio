@@ -81,30 +81,14 @@ html, body {
   position: fixed;
   inset: 0 auto auto 0;
   width: clamp(72px, 11vmin, 126px);
-  offset-rotate: auto;
-  filter: drop-shadow(2px 4px 3px #30160880);
+  filter: drop-shadow(0 2px 1px #190e0980) drop-shadow(2px 5px 4px #30160855);
   pointer-events: none;
   z-index: 1;
-  animation: race 14s linear infinite
+  will-change: transform
 }
 
 .blue-car {
-  width: clamp(88px, 15.5vmin, 164px);
-  animation: chase 16.5s linear infinite
-}
-
-@keyframes race {
-  0% { offset-distance: 0% }
-  25% { offset-distance: 27% }
-  65% { offset-distance: 63% }
-  100% { offset-distance: 100% }
-}
-
-@keyframes chase {
-  0% { offset-distance: 0% }
-  35% { offset-distance: 37% }
-  75% { offset-distance: 74% }
-  100% { offset-distance: 100% }
+  width: clamp(88px, 15.5vmin, 164px)
 }
 
 .o.selected, .o:focus-visible {
@@ -623,9 +607,6 @@ a.tool {
   .note {
     font-size: 19px
   }
-
-  .racer { animation-duration: 10s }
-  .blue-car { animation-duration: 12s }
 
   h1 {
     left: 20px;
