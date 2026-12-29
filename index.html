@@ -85,28 +85,20 @@
         place-content: center
       }
 
-      .car {
-        width: 130px;
-        height: 60px;
-        border-radius: 30px 40px 14px 14px;
-        padding: 0
+      .racer {
+        --lane: clamp(20px, 2.6vmin, 34px);
+        position: fixed;
+        inset: 0 auto auto 0;
+        width: calc(var(--lane) * 3);
+        offset-path: inset(var(--lane) round max(14vmin, calc(5 * var(--lane))));
+        offset-rotate: auto;
+        filter: drop-shadow(2px 4px 3px #30160880);
+        pointer-events: none;
+        z-index: 1;
+        animation: lap 18s linear infinite
       }
 
-      .car:before, .car:after {
-        content: "";
-        position: absolute;
-        width: 30px;
-        height: 12px;
-        background: #111;
-        border-radius: 4px;
-        left: 16px;
-        top: -9px;
-        box-shadow: 68px 0 #111
-      }
-
-      .car:after {
-        top: 57px
-      }
+      @keyframes lap { to { offset-distance: 100% } }
 
       .o.selected, .o:focus-visible {
         z-index: 2
@@ -198,7 +190,7 @@
       }
 
       #view {
-        position: fixed;
+        position: absolute;
         inset: 0;
         background: #1b1009e0;
         display: none;
@@ -267,6 +259,8 @@
 
       .sketchbook::before {
         content: "";
+        z-index: 2;
+        pointer-events: none;
         position: absolute;
         inset: -13px 4% auto;
         height: 38px;
@@ -278,6 +272,30 @@
         background-position: left top
       }
 
+      .sketchbook.turning > * {
+        animation: none;
+        pointer-events: none
+      }
+
+      .sketchbook.turning > .sheet {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: inherit;
+        border-radius: inherit;
+        transform-origin: center 14px;
+        backface-visibility: hidden;
+        animation: flip-up .65s cubic-bezier(.45, .05, .35, 1) both
+      }
+
+      .sketchbook.turning > .returning { animation-direction: reverse }
+
+      @keyframes flip-up {
+        from { transform: rotateX(0deg) }
+        55% { box-shadow: 0 26px 35px #43241055 }
+        to { transform: rotateX(115deg); filter: brightness(.78) }
+      }
+
       .explore {
         height: 100%;
         overflow-y: auto;
@@ -285,8 +303,7 @@
         text-align: center;
         padding: 48px 4% 30px;
         align-content: center;
-        align-content: safe center;
-        animation: reveal .28s ease-out
+        align-content: safe center
       }
       .explore h2 {
         font: clamp(26px, 3.5vw, 56px)/1.2 'Permanent Marker', cursive;
@@ -345,9 +362,10 @@
         grid-template-rows: minmax(0, 1fr);
         gap: 3%;
         padding: 44px 3% 26px;
-        height: 100%;
-        animation: reveal .28s ease-out
+        height: 100%
       }
+
+      .sketchbook > .opening { animation: reveal .28s ease-out }
 
       @keyframes reveal {
         from { opacity: .35; transform: translateY(7px) }
@@ -489,6 +507,7 @@
       }
 
       .project-nav {
+        z-index: 2;
         position: absolute;
         bottom: 14px;
         display: flex;
@@ -546,6 +565,7 @@
       }
 
       .tool {
+        z-index: 2;
         position: absolute;
         border: 0;
         border-radius: 30px;
@@ -598,20 +618,7 @@
           font-size: 19px
         }
 
-        .car {
-          width: 80px;
-          height: 36px
-        }
-
-        .car:before, .car:after {
-          width: 18px;
-          left: 10px;
-          box-shadow: 42px 0 #111
-        }
-
-        .car:after {
-          top: 33px
-        }
+        .racer { animation-duration: 13s }
 
         h1 {
           left: 20px;
@@ -706,6 +713,7 @@
       <div class="mat"></div>
       <h1>Ayushman Singh<small>Visual and UI/UX designer. Open a book.</small></h1>
     </main>
+    <img class="racer" src="img/red-racer.png" alt="" draggable="false">
     <div class="sun"></div>
     <svg class="leaves" viewBox="0 0 100 100" aria-hidden="true"></svg>
     <div id="view" role="dialog" aria-modal="true" aria-label="Open book">
@@ -870,7 +878,6 @@
         add('button', 'note', t, c, [x, y, 140, 120, r, mx, my, 100, 70])
       );
 
-      add('button', 'car', '', '#e8382f', [780, 270, 130, 60, 18, 215, 740, 80, 36]).setAttribute('aria-label', 'Hot Wheels car');
       add('button', 'cutout blue-car', '<img src="img/blue-car.png" alt="Blue twin-engine toy car">', 'transparent',
         [470, 790, 130, 60, -12, 290, 780, 80, 36]);
       add('button', 'cutout', '<img src="img/headphones.png" alt="Navy blue JBL headphones">', 'transparent',
@@ -907,7 +914,7 @@
         const angle = parseFloat(item.style.getPropertyValue('--r')) * Math.PI / 180;
         const sin = Math.abs(Math.sin(angle)), cos = Math.abs(Math.cos(angle));
         const dx = Math.max(0, (w * cos + h * sin - w) / 2);
-        const dy = Math.max(0, (h * cos + w * sin - h) / 2) + (item.matches('.car') ? 10 : 0);
+        const dy = Math.max(0, (h * cos + w * sin - h) / 2);
         const clamp = (value, margin, limit) => Math.max(margin, Math.min(value, limit - margin));
         item.style.setProperty(prefix + 'x', clamp(x, dx, desk.clientWidth - w) + 'px');
         item.style.setProperty(prefix + 'y', clamp(y, dy, desk.clientHeight - h) + 'px');
@@ -1092,11 +1099,39 @@
         cue.textContent = (i < book.length - 1 ? 'Scroll or swipe to flip' : 'Last page, scroll up to go back') + `  ${i+1}/${book.length}`
       }
 
+      function turnProject(n) {
+        const outgoing = spread.firstElementChild;
+        const forward = n > i;
+        i = n;
+        showProject();
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        busy = true;
+        const incoming = spread.firstElementChild;
+        const sheet = forward ? outgoing : incoming;
+        outgoing.inert = true;
+        spread.classList.add('turning');
+        spread.append(outgoing);
+        sheet.classList.add('sheet');
+        if (!forward) sheet.classList.add('returning');
+        const finish = () => {
+          if (!spread.contains(outgoing)) return;
+          outgoing.remove();
+          sheet.classList.remove('sheet', 'returning');
+          spread.classList.remove('turning');
+          busy = false;
+        };
+        const animation = sheet.getAnimations()[0];
+        if (animation) animation.finished.then(finish, finish);
+        else finish();
+      }
+
       function flip(d) {
         const n = i + d;
         if (busy || n < 0 || n >= book.length) return;
 
-        if (book === BOOKS.work || (book === BOOKS.photo && phone())) {
+        if (book === BOOKS.work) return turnProject(n);
+        if (book === BOOKS.photo && phone()) {
           i = n;
           show();
           return;
@@ -1135,6 +1170,7 @@
         i = 0;
         view.classList.add('on');
         show();
+        if (book === BOOKS.work) spread.firstElementChild.classList.add('opening');
         close_.focus()
       }
 
@@ -1142,6 +1178,7 @@
 
       function shut() {
         clearTimeout(turnTimer);
+        spread.classList.remove('turning');
         busy = false;
         view.classList.remove('on');
         opener && opener.focus()
