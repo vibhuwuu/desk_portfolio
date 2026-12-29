@@ -284,6 +284,67 @@
         background-position: left top
       }
 
+      .explore {
+        height: 100%;
+        overflow-y: auto;
+        touch-action: pan-y;
+        text-align: center;
+        padding: 48px 4% 30px;
+        align-content: center;
+        align-content: safe center;
+        animation: reveal .28s ease-out
+      }
+      .explore h2 {
+        font: clamp(26px, 3.5vw, 56px)/1.2 'Permanent Marker', cursive;
+        margin-bottom: clamp(36px, 7dvh, 80px)
+      }
+      .prints {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 44px 4%
+      }
+      .print {
+        width: 30%;
+        position: relative;
+        color: inherit;
+        text-decoration: none;
+        rotate: -3deg;
+        transition: transform .2s, rotate .2s
+      }
+      .print:nth-child(even) { rotate: 3deg }
+      .print:nth-child(3n) { rotate: -1.5deg }
+      .print::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 31%;
+        width: 38%;
+        height: clamp(18px, 2.4vw, 38px);
+        transform: translateY(-50%) rotate(-5deg);
+        background: repeating-linear-gradient(95deg,#fff2 0 1px,transparent 1px 4px), #e6cb89bc;
+        clip-path: polygon(0 0,100% 0,98% 25%,100% 50%,98% 75%,100% 100%,0 100%,2% 75%,0 50%,2% 25%)
+      }
+      .print:nth-child(even)::before { transform: translateY(-50%) rotate(6deg) }
+      .print img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4/3;
+        object-fit: cover;
+        border: 6px solid white;
+        box-shadow: 1px 5px 10px #46270635
+      }
+      .print span {
+        display: inline-block;
+        margin-top: 16px;
+        font: 600 clamp(18px, 1.65vw, 28px)/1.2 'Caveat', cursive;
+        background: linear-gradient(transparent 60%, #ffdd79 60%)
+      }
+      .print[href]:is(:hover,:focus-visible) { rotate: 0deg; transform: translateY(-5px) }
+      @media (max-width: 700px) {
+        .print { width: min(88%, 320px) }
+      }
+
       .project {
         display: grid;
         grid-template-columns: 37fr 63fr;
@@ -752,6 +813,14 @@
               "Three backlit header banner variations created for Happinest’s retail fridge units in malls. Designed in cream, golden yellow, and vibrant orange palettes with bold, high-contrast typography and sticker-style packaging cutouts to catch shoppers' eyes from a distance and spotlight their antibiotic-free, golden-yolk eggs."
             ],
             banners: ['orange', 'golden-yellow', 'cream']
+          },
+          {
+            title: 'More to Explore',
+            studies: [
+              { image: 'img/p3.jpg', title: 'Sricure packaging', url: '' },
+              { image: 'img/p7.jpg', title: 'PEP animal playing cards', url: '' },
+              { image: 'img/p8.jpg', title: 'Ajewels social media', url: '' }
+            ]
           }
         ],
         illus: [soon('Illustration'), soon('Characters'), soon('Sketches')],
@@ -934,6 +1003,19 @@
 
       function showProject() {
         const project = book[i];
+        if (project.studies) {
+          spread.innerHTML = `<section class="explore" tabindex="0">
+            <h2>${project.title}</h2>
+            <div class="prints">${project.studies.map(({ image, title, url }) =>
+              `<a class="print" ${url ? `href="${url}" target="_blank" rel="noopener noreferrer"` : 'aria-disabled="true"'}>
+                <img src="${image}" alt="${title}" draggable="false">
+                <span>${url ? 'View case study on Behance ↗' : 'Behance link coming soon'}</span>
+              </a>`
+            ).join('')}</div>
+          </section>`;
+          updateNav();
+          return;
+        }
         spread.innerHTML = `<div class="project">
           <article tabindex="0">
             <h2>${project.title}</h2>
@@ -1073,7 +1155,7 @@
           lastWheel = e.timeStamp;
           if (elapsed < 180) return;
         }
-        const article = e.target.closest('.project article');
+        const article = e.target.closest('.project article, .explore');
         if (article && (e.deltaY < 0 ? article.scrollTop > 0 :
           article.scrollTop + article.clientHeight < article.scrollHeight - 1)) return;
         if (Math.abs(e.deltaY) > 20) flip(Math.sign(e.deltaY))
@@ -1093,14 +1175,14 @@
         if (!s) return;
         const x = s[0] - e.clientX, y = s[1] - e.clientY, d = Math.abs(x) > Math.abs(y) ? x : y;
         swiped = Math.abs(d) > 50;
-        if (swiped) flip(Math.sign(d))
+        if (swiped && !(e.target.closest('.explore') && Math.abs(y) > Math.abs(x))) flip(Math.sign(d))
       };
 
       onkeydown = e => {
         if (!view.classList.contains('on')) return;
         if (preview.open) return;
         if (e.key === 'Escape') shut();
-        if (e.target.closest('.project article, .poster-board') && ['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        if (e.target.closest('.project article, .poster-board, .explore') && ['ArrowUp', 'ArrowDown'].includes(e.key)) return;
         if (['ArrowRight', 'ArrowDown'].includes(e.key)) flip(1);
         if (['ArrowLeft', 'ArrowUp'].includes(e.key)) flip(-1)
       };
