@@ -12,13 +12,21 @@
     <main id="desk">
       <div class="mat"></div>
       <h1>Ayushman Singh<small>Visual and UI/UX designer. Open a book.</small></h1>
+      <p class="desk-hint">Drag to rearrange the desk.</p>
     </main>
-    <div class="racer red-car"><img src="img/red-gt.png" alt="" draggable="false"></div>
-    <div class="racer blue-car"><img src="img/blue-gt.png" alt="" draggable="false"></div>
+    <div class="racer red-car" aria-hidden="true"></div>
+    <div class="racer yellow-car" aria-hidden="true"></div>
     <div class="sun"></div>
     <svg class="leaves" viewBox="0 0 100 100" aria-hidden="true"></svg>
     <div id="view" role="dialog" aria-modal="true" aria-label="Open book">
-      <div class="spread"></div>
+      <div class="book-layout">
+        <div class="spread"></div>
+        <button class="flag-stack" aria-expanded="false" aria-controls="project-flags">
+          <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+          <span></span>
+        </button>
+        <nav class="flags" id="project-flags" aria-label="Jump to a project" hidden></nav>
+      </div>
       <button class="tool" id="close">Close book ✕</button>
       <button class="tool" id="cue"></button>
       <nav class="project-nav" aria-label="Projects" hidden>
